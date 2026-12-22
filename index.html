@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070a12">
+<title>ARBAB DP MAKER — Profile Picture Studio</title>
+<style>
+  :root{
+    --txt:#e9eefb; --muted:#93a2bd; --line:rgba(255,255,255,.11);
+  }
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{
+    margin:0; color:var(--txt);
+    font-family:'Segoe UI',system-ui,-apple-system,'Trebuchet MS',sans-serif;
+    background:
+      radial-gradient(900px 620px at 12% -8%, #1d2a5c 0%, rgba(8,11,20,0) 62%),
+      radial-gradient(700px 520px at 100% 0%, #3a1250 0%, rgba(8,11,20,0) 58%),
+      #070a12;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:46px 46px;
+    -webkit-mask-image:radial-gradient(circle at 50% 0%, #000 0%, transparent 78%);
+    mask-image:radial-gradient(circle at 50% 0%, #000 0%, transparent 78%);
+  }
+  .page{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px 14px 96px}
+
+  .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{
+    width:46px;height:46px;flex:0 0 46px;border-radius:14px;display:grid;place-items:center;
+    font-weight:900;font-size:22px;color:#08101f;
+    background:linear-gradient(135deg,#22d3ee,#a855f7 55%,#f472b6);
+    box-shadow:0 10px 30px rgba(168,85,247,.4);
+  }
+  h1{
+    margin:0;font-size:clamp(19px,4.4vw,28px);letter-spacing:.5px;font-weight:900;line-height:1.1;
+    background:linear-gradient(90deg,#22d3ee,#a855f7 48%,#f472b6);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{margin:3px 0 0;font-size:12px;color:var(--muted)}
+  .badge{
+    font-size:12px;font-weight:800;padding:8px 14px;border-radius:999px;white-space:nowrap;
+    color:#0b1020;background:linear-gradient(135deg,#fde68a,#fbbf24 60%,#f59e0b);
+    box-shadow:0 8px 24px rgba(251,191,36,.28);
+  }
+
+  .app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+  @media (max-width:960px){ .app{grid-template-columns:1fr} .preview{position:static !important} }
+  .panel{
+    background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:22px;
+    padding:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 18px 50px rgba(0,0,0,.36);
+  }
+  .preview{position:sticky;top:14px}
+
+  .holder{
+    position:relative;border-radius:18px;overflow:hidden;cursor:pointer;
+    border:1px solid rgba(255,255,255,.08);
+    background:repeating-conic-gradient(rgba(255,255,255,.055) 0% 25%, rgba(255,255,255,.022) 0% 50%) 50%/26px 26px, #0a0e18;
+  }
+  #dp{display:block;width:100%;height:auto}
+  .drop{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    background:rgba(6,10,20,.5);color:#d7e4ff;font-weight:800;font-size:14px;text-align:center;padding:18px;
+  }
+  .drop span{font-size:30px}
+
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btn{
+    appearance:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:13px;
+    padding:11px 16px;border-radius:14px;color:#dbe6fb;
+    background:rgba(255,255,255,.06);border:1px solid var(--line);transition:.16s;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;
+  }
+  .btn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+  .btn.primary{
+    color:#06111f;border-color:transparent;
+    background:linear-gradient(135deg,#22d3ee,#8b5cf6 60%,#ec4899);
+    box-shadow:0 10px 26px rgba(139,92,246,.36);
+  }
+  .btn.small{padding:8px 12px;font-size:12px;border-radius:11px}
+  .note{margin:10px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+
+  .sec{padding:12px 0;border-bottom:1px dashed rgba(255,255,255,.09)}
+  .sec:last-child{border-bottom:0;padding-bottom:2px}
+  .sec h2{
+    margin:0 0 10px;font-size:12.5px;letter-spacing:1.2px;text-transform:uppercase;
+    color:#9fb2d4;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .cnt{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(139,92,246,.24);color:#c4b5fd;letter-spacing:0}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    appearance:none;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;
+    padding:8px 13px;border-radius:999px;color:#c6d3ee;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);transition:.16s;
+  }
+  .chip:hover{background:rgba(255,255,255,.11)}
+  .chip.on{
+    color:#08101f;border-color:transparent;
+    background:linear-gradient(135deg,#22d3ee,#a855f7);
+    box-shadow:0 6px 18px rgba(168,85,247,.34);
+  }
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-bottom:10px}
+  .swatch{
+    height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.16);cursor:pointer;
+    transition:.15s;padding:0;
+  }
+  .swatch:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.4)}
+
+  .colors{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+  .colors label, .grow{
+    display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--muted);font-weight:700;
+  }
+  .grow{flex:1;min-width:120px}
+  input[type=color]{
+    width:52px;height:38px;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:10px;
+    background:transparent;cursor:pointer;
+  }
+  input[type=color]::-webkit-color-swatch-wrapper{padding:2px}
+  input[type=color]::-webkit-color-swatch{border:none;border-radius:8px}
+
+  .slider{display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--muted);font-weight:700;margin-top:10px}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;outline:none;
+    background:linear-gradient(90deg,#22d3ee,#a855f7);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:20px;height:20px;border-radius:50%;cursor:pointer;
+    background:#fff;border:3px solid #8b5cf6;box-shadow:0 3px 10px rgba(0,0,0,.5);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:16px;height:16px;border-radius:50%;cursor:pointer;background:#fff;border:3px solid #8b5cf6;
+  }
+
+  .txt{
+    width:100%;font-family:inherit;font-size:14px;font-weight:700;color:#eaf1ff;
+    background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;outline:none;
+  }
+  .txt:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.22)}
+  .check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:#c6d3ee;font-weight:700;cursor:pointer}
+  .check input{width:18px;height:18px;accent-color:#8b5cf6;cursor:pointer}
+
+  /* font picker */
+  .tabs{display:flex;gap:7px;margin-bottom:9px;flex-wrap:wrap}
+  .tab{
+    appearance:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:12px;
+    padding:8px 14px;border-radius:11px;color:#c6d3ee;background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.12);transition:.15s;
+  }
+  .tab.on{color:#08101f;border-color:transparent;background:linear-gradient(135deg,#22d3ee,#a855f7)}
+  .fontgrid{
+    margin-top:9px;max-height:246px;overflow:auto;display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;padding-right:4px;
+  }
+  .fontgrid::-webkit-scrollbar{width:8px}
+  .fontgrid::-webkit-scrollbar-thumb{background:rgba(139,92,246,.55);border-radius:99px}
+  .fitem{
+    appearance:none;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:700;
+    padding:9px 8px;border-radius:10px;color:#c6d3ee;text-align:left;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);transition:.14s;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .fitem:hover{background:rgba(255,255,255,.11)}
+  .fitem.on{color:#08101f;border-color:transparent;background:linear-gradient(135deg,#22d3ee,#a855f7);font-weight:800}
+  .fempty{grid-column:1/-1;font-size:12px;color:var(--muted);padding:10px 4px}
+  .fontpv{
+    margin-top:10px;padding:14px 12px;border-radius:14px;text-align:center;
+    background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.09);
+    font-size:26px;line-height:1.9;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  }
+
+  .foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    margin-top:16px;font-size:12px;color:var(--muted);padding:0 4px;
+  }
+  .chan{
+    display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:800;color:#06231a;
+    background:linear-gradient(135deg,#25d366,#128c7e);padding:9px 15px;border-radius:999px;
+    box-shadow:0 8px 22px rgba(37,211,102,.32);
+  }
+  .float{
+    position:fixed;right:14px;bottom:14px;z-index:60;text-decoration:none;font-weight:900;font-size:13px;
+    color:#06231a;background:linear-gradient(135deg,#25d366,#128c7e);
+    padding:13px 19px;border-radius:999px;box-shadow:0 12px 30px rgba(37,211,102,.48);
+    animation:pulse 1.9s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.055)}}
+
+  .toast{
+    position:fixed;left:50%;bottom:84px;transform:translate(-50%,14px);z-index:80;
+    background:rgba(12,18,32,.95);border:1px solid rgba(255,255,255,.16);color:#eaf1ff;
+    font-size:13px;font-weight:800;padding:10px 18px;border-radius:999px;pointer-events:none;
+    opacity:0;transition:.22s;box-shadow:0 14px 34px rgba(0,0,0,.5);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="head">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>
+        <h1>ARBAB DP MAKER</h1>
+        <p class="sub">Profile Picture Studio · 130+ Urdu &amp; English fonts · 20 styles · 8 text FX · offline</p>
+      </div>
+    </div>
+    <div class="badge">✦ Made by Arbab</div>
+  </header>
+
+  <main class="app">
+
+    <!-- ================= PREVIEW ================= -->
+    <section class="panel preview">
+      <div class="holder" id="holder">
+        <canvas id="dp" width="1080" height="1080"></canvas>
+        <div class="drop" id="drop"><span>📷</span>Tap to add your photo</div>
+      </div>
+
+      <div class="row">
+        <button id="dl" class="btn primary" style="flex:1">⬇ Download PNG</button>
+        <button id="rndBtn" class="btn">🎲 Surprise</button>
+        <button id="resetBtn" class="btn">↺ Reset</button>
+      </div>
+
+      <p class="note">1080×1080 PNG · transparent edges · ready for WhatsApp DP, Free Fire, TikTok, Instagram &amp; Facebook. Everything renders in your browser — no upload, works offline.</p>
+    </section>
+
+    <!-- ================= CONTROLS ================= -->
+    <section class="panel controls">
+
+      <div class="sec">
+        <h2>1 · Your Photo</h2>
+        <div class="row" style="margin-top:0">
+          <label class="btn" for="file">📷 Upload Photo</label>
+          <button class="btn" id="removePhoto">Remove</button>
+          <button class="btn" id="centerPhoto">Center</button>
+        </div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <label class="slider">Zoom
+          <input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
+        </label>
+        <label class="slider">Move X
+          <input type="range" id="ox" min="-420" max="420" step="1" value="0">
+        </label>
+        <label class="slider">Move Y
+          <input type="range" id="oy" min="-420" max="420" step="1" value="0">
+        </label>
+      </div>
+
+      <div class="sec">
+        <h2>2 · DP Styles &amp; Templates</h2>
+        <div class="chips" id="tplChips"></div>
+      </div>
+
+      <div class="sec">
+        <h2>3 · Urdu &amp; English Fonts <span class="cnt" id="fontCount">0</span></h2>
+        <div class="tabs" id="fontTabs">
+          <button class="tab on" data-g="urdu">Urdu</button>
+          <button class="tab" data-g="eng">English</button>
+        </div>
+        <input class="txt" id="fontSearch" placeholder="Search font name…" autocomplete="off">
+        <div class="fontgrid" id="fontGrid"></div>
+        <div class="fontpv" id="fontPv">اردو ڈی پی · ARBAB</div>
+      </div>
+
+      <div class="sec">
+        <h2>4 · Text</h2>
+        <input class="txt" id="text" maxlength="60" placeholder="ARBAB" value="ARBAB">
+        <div class="chips" id="textPresets" style="margin-top:9px"></div>
+        <div class="row">
+          <label class="grow">Position
+            <select id="pos" class="txt">
+              <option value="bottom">Bottom</option>
+              <option value="center">Center</option>
+              <option value="top">Top</option>
+            </select>
+          </label>
+        </div>
+        <label class="slider">Text size
+          <input type="range" id="size" min="50" max="260" step="2" value="150">
+        </label>
+        <div class="chips" id="fxChips" style="margin-top:12px"></div>
+        <div class="colors" style="margin-top:12px">
+          <label>Text <input type="color" id="tc1" value="#ffffff"></label>
+          <label>Second <input type="color" id="tc2" value="#22d3ee"></label>
+          <label>Glow <input type="color" id="glow" value="#22d3ee"></label>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>5 · Background</h2>
+        <div class="swatches" id="bgSwatches"></div>
+        <div class="colors">
+          <label>Color 1 <input type="color" id="bgc1" value="#6d28d9"></label>
+          <label>Color 2 <input type="color" id="bgc2" value="#db2777"></label>
+          <button class="btn small" id="modeBtn" style="height:38px">Linear</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>6 · Shape &amp; Frame</h2>
+        <div class="chips" id="shapeChips"></div>
+        <div class="chips" id="frameChips" style="margin-top:9px"></div>
+        <div class="colors" style="margin-top:10px">
+          <label>Accent <input type="color" id="accent" value="#22d3ee"></label>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>7 · Decorations</h2>
+        <div class="chips" id="decoChips"></div>
+        <label class="check"><input type="checkbox" id="wm" checked> “Made by Arbab” watermark</label>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>© ARBAB DP MAKER — Made by Arbab</span>
+    <a class="chan" href="https://whatsapp.com/channel/0029Vb8VroCEKyZPV343Hp2f" target="_blank" rel="noopener">📣 Join My Channel</a>
+  </footer>
+</div>
+
+<a class="float" href="https://whatsapp.com/channel/0029Vb8VroCEKyZPV343Hp2f" target="_blank" rel="noopener">Join My Channel</a>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     CONSTANTS
+  ============================================================ */
+  var S = 1080;
+  var PHOTO_INSET = 64;
+  var FRAME_INSET = 46;
+
+  var cv  = document.getElementById('dp');
+  var ctx = cv.getContext('2d');
+
+  function $(s){ return document.querySelector(s); }
+  function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+  function parseHex(h){
+    h = String(h || '#ffffff').trim();
+    if(h.charAt(0) === '#') h = h.slice(1);
+    if(h.length === 3) h = h.charAt(0)+h.charAt(0)+h.charAt(1)+h.charAt(1)+h.charAt(2)+h.charAt(2);
+    var n = parseInt(h, 16);
+    if(isNaN(n)) return {r:255,g:255,b:255};
+    return {r:(n>>16)&255, g:(n>>8)&255, b:n&255};
+  }
+  function rgba(hex, a){ var c = parseHex(hex); return 'rgba('+c.r+','+c.g+','+c.b+','+a+')'; }
+  function shade(hex, amt){
+    var c = parseHex(hex);
+    function f(v){ return Math.round(amt < 0 ? v*(1+amt) : v + (255-v)*amt); }
+    return 'rgb('+clamp(f(c.r),0,255)+','+clamp(f(c.g),0,255)+','+clamp(f(c.b),0,255)+')';
+  }
+  function rng(seed){
+    var s = (seed >>> 0) || 1;
+    return function(){
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ============================================================
+     FONT DATABASE  (110 Urdu/Arabic web fonts + 4 system + 22 English)
+  ============================================================ */
+  var WL = {100:'Thin',200:'ExtraLight',300:'Light',400:'Regular',500:'Medium',
+            600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'};
+
+  var FAMILIES = [
+    /* ---- Urdu / Arabic script ---- */
+    {f:'Noto Nastaliq Urdu', n:'Nastaliq',        g:'urdu', w:[400,700]},
+    {f:'Gulzar',             n:'Gulzar Nastaliq', g:'urdu', w:[400]},
+    {f:'Amiri',              n:'Amiri',           g:'urdu', w:[400,700]},
+    {f:'Amiri Quran',        n:'Amiri Quran',     g:'urdu', w:[400]},
+    {f:'Aref Ruqaa',         n:'Aref Ruqaa',      g:'urdu', w:[400,700]},
+    {f:'Aref Ruqaa Ink',     n:'Aref Ruqaa Ink',  g:'urdu', w:[400,700]},
+    {f:'Cairo',              n:'Cairo',           g:'urdu', w:[400,600,700,900]},
+    {f:'Cairo Play',         n:'Cairo Play',      g:'urdu', w:[400,700,900]},
+    {f:'Changa',             n:'Changa',          g:'urdu', w:[300,400,500,700,800]},
+    {f:'El Messiri',         n:'El Messiri',      g:'urdu', w:[400,500,600,700]},
+    {f:'Almarai',            n:'Almarai',         g:'urdu', w:[300,400,700,800]},
+    {f:'Tajawal',            n:'Tajawal',         g:'urdu', w:[200,300,400,500,700,800,900]},
+    {f:'Lateef',             n:'Lateef',          g:'urdu', w:[300,400,500,700]},
+    {f:'Scheherazade New',   n:'Scheherazade',    g:'urdu', w:[400,700]},
+    {f:'Reem Kufi',          n:'Reem Kufi',       g:'urdu', w:[400,500,600,700]},
+    {f:'Reem Kufi Fun',      n:'Reem Kufi Fun',   g:'urdu', w:[400,700]},
+    {f:'Reem Kufi Ink',      n:'Reem Kufi Ink',   g:'urdu', w:[400]},
+    {f:'Noto Kufi Arabic',   n:'Noto Kufi',       g:'urdu', w:[400,500,700,900]},
+    {f:'Noto Naskh Arabic',  n:'Noto Naskh',      g:'urdu', w:[400,700]},
+    {f:'Noto Sans Arabic',   n:'Noto Sans Arabic',g:'urdu', w:[300,400,500,700,900]},
+    {f:'IBM Plex Sans Arabic',n:'IBM Plex Arabic',g:'urdu', w:[400,500,600,700]},
+    {f:'Vazirmatn',          n:'Vazirmatn',       g:'urdu', w:[300,400,500,700,900]},
+    {f:'Alexandria',         n:'Alexandria',      g:'urdu', w:[400,500,700,900]},
+    {f:'Marhey',             n:'Marhey',          g:'urdu', w:[400,500,700]},
+    {f:'Kufam',              n:'Kufam',           g:'urdu', w:[400,500,700,900]},
+    {f:'Lemonada',           n:'Lemonada',        g:'urdu', w:[400,500,700]},
+    {f:'Mada',               n:'Mada',            g:'urdu', w:[400,500,700,900]},
+    {f:'Markazi Text',       n:'Markazi',         g:'urdu', w:[400,500,700]},
+    {f:'Rakkas',             n:'Rakkas',          g:'urdu', w:[400]},
+    {f:'Katibeh',            n:'Katibeh',         g:'urdu', w:[400]},
+    {f:'Jomhuria',           n:'Jomhuria',        g:'urdu', w:[400]},
+    {f:'Lalezar',            n:'Lalezar',         g:'urdu', w:[400]},
+    {f:'Mirza',              n:'Mirza',           g:'urdu', w:[400,700]},
+    {f:'Harmattan',          n:'Harmattan',       g:'urdu', w:[400,700]},
+    {f:'Alkalami',           n:'Alkalami',        g:'urdu', w:[400]},
+    {f:'Qahiri',             n:'Qahiri',          g:'urdu', w:[400]},
+    {f:'Baloo Bhaijaan 2',   n:'Baloo Bhaijaan',  g:'urdu', w:[400,600,700,800]},
+    {f:'Readex Pro',         n:'Readex Pro',      g:'urdu', w:[400,500,700]},
+    {f:'Zain',               n:'Zain',            g:'urdu', w:[400,700]},
+
+    /* ---- English display ---- */
+    {f:'Anton',            n:'Anton',          g:'eng', w:[400]},
+    {f:'Bebas Neue',       n:'Bebas Neue',     g:'eng'
